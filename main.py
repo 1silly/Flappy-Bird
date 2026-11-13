@@ -97,4 +97,38 @@ class Pipe(pygame.sprite.Sprite):
             self.kill()
   
                 
-            
+class Button:
+    def __init__(self,x,y,image):
+        self.image = image
+        self.rect = self.image.get_rect()
+        self.rect.topleft = (x,y)
+
+    def draw(self):
+        action = False
+        # fetch the mouse position
+        pos = pygame.mouse.get_pos()
+        # check mouse over and clicked postition
+        if self.rect.collidepoint(pos):
+           if pygame.mouse.get_pressed()[0] == 1:
+               action = True 
+        SCREEN.blit(self.image,(self.rect.x,self.rect.y))
+        return action
+
+
+pipe_group = pygame.sprite.Group()
+bird_group = pygame.sprite.Group()
+
+flappy = Bird(100,int(HEIGHT / 2))
+bird_group.add(flappy)
+
+restart_Button = Button(WIDTH / 2,HEIGHT / 2,restart_img)
+
+run = True
+while run:
+    clock.tick(FPS)
+    SCREEN.blit(bg,(0,0))
+    pipe_group.draw(SCREEN)
+    bird_group.draw(SCREEN)
+    bird_group.update()
+    # draw and scroll the ground
+    SCREEN.blit(ground_img,(ground_scroll,768))
