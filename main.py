@@ -30,7 +30,13 @@ restart_img = pygame.image.load("restart.png")
 # add text to the screen
 def score_text(txt,font,clr,x,y):
     score_txt = font.render(txt,True,clr)
-    SCREEN.blit(score_text,(x,y))
+    SCREEN.blit(score_txt,(x,y))
+def reset():
+    pipe_group.empty()
+    flappy.rect.x = 100
+    flappy.rect.y = int(HEIGHT / 2)
+    score = 0 
+    return score
 
 # Bird Sprite
 class Bird(pygame.sprite.Sprite):
@@ -77,13 +83,13 @@ class Bird(pygame.sprite.Sprite):
             self.image = pygame.transform.rotate(self.images[self.index],self.vel *-2)
         else:
             # point the bird towards the ground
-            self.image = pygame.transform.rotate(self.image[self.index],-90)
+            self.image = pygame.transform.rotate(self.images[self.index],-90)
 
 
 # pipe class
 class Pipe(pygame.sprite.Sprite):
     def __init__(self,x,y,position):
-        pygame.sprite.Sprite.__init__()
+        pygame.sprite.Sprite.__init__(self)
         self.image = pygame.image.load("pole.png")
         self.rect = self.image.get_rect()
         if position == 1:
@@ -150,3 +156,35 @@ while run:
     if flappy.rect.bottom >= 768:
         game_over = True
         flying = False
+        
+    # generate new pipes
+    if flying == True and game_over == False:
+        time_now = pygame.time.get_ticks()
+        if time_now - last_pipe > pipe_frequency:
+            pipe_height = random.randint(-100,100)
+            btm_pipe = Pipe(WIDTH, int(HEIGHT /2) + pipe_height, -1)
+            top_pipe = Pipe(WIDTH, int(HEIGHT /2) + pipe_height, 1)
+            pipe_group.add(btm_pipe)
+            pipe_group.add(top_pipe)
+            last_pipe = time_now
+        
+        pipe_group.update()
+        
+        ground_scroll -= scroll_speed
+        if abs(ground_scroll) > 35:
+            ground_scroll = 0
+    # check for game over and reset
+    if game_over == True:
+        if restart_Button.draw():
+            game_over = False 
+            score = reset()
+            flying = True
+            
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            run = False
+            pygame.quit()
+        if event.type == pygame.MOUSEBUTTONDOWN and flying == False and game_over == False:
+            flying = True
+    pygame.display.update()
+pygame.quit()
